@@ -87,6 +87,16 @@ exceção de negócio dentro de controller.
 **Mappers** são classes utilitárias com construtor privado e métodos estáticos. **Use cases** são
 `@Service` com um método `execute(...)` público.
 
+**`Period` é a exceção que não fura a regra do `EventRequest`.** O módulo `event` abriga, em
+`/periods`, um catálogo de horários pré-definidos ("Primeiro período", 08:10 às 10:20, com cor) que
+a interface usa para preencher `startAt`/`endAt`. É CRUD direto — `POST`/`PUT`/`PATCH`/`DELETE` sem
+aprovação — porque não escreve evento nenhum: `Period` não tem FK para `Event`, não reserva sala e
+não restringe horário. Dois períodos podem se sobrepor de propósito (grades diferentes convivem), a
+cor é hexadecimal validado (mais estrito que `RoomType.color`, que aceita texto livre), e não há
+coluna de ordem: a ordem é a hora de início. Está em `event`, e não em `room`, porque é vocabulário
+de agenda — e porque "criar evento a partir do período X", se um dia existir, é chamada interna em
+vez de porta nova.
+
 ## Invariante que não pode ser contornada
 
 Nenhum evento ocupa uma sala já ocupada no mesmo intervalo. Isso é garantido **em tempo de
