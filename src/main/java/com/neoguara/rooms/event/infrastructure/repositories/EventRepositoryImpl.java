@@ -32,11 +32,6 @@ public class EventRepositoryImpl implements EventRepositoryPort {
         return jpaRepository.findById(id);
     }
 
-    /**
-     * Descarrega na hora em vez de deixar para o commit. Um mesmo grupo de alterações é aplicado
-     * evento a evento dentro de uma transação, e a checagem de conflito de cada um precisa enxergar
-     * os anteriores — sem o flush, duas alterações sobrepostas do mesmo grupo passariam batido.
-     */
     @Override
     public Event save(Event event) {
         return jpaRepository.saveAndFlush(event);

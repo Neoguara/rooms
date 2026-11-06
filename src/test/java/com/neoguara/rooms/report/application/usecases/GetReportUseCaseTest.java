@@ -37,10 +37,6 @@ class GetReportUseCaseTest {
         assertEquals(List.of(), new GetReportUseCase(new StubReports()).findAll());
     }
 
-    /**
-     * A listagem mostra a fila inteira, e não só o que o usuário pediu. É diferente de
-     * {@code execute}, que trata relatório alheio como inexistente — aqui saem apenas metadados.
-     */
     @Test
     void listingIncludesReportsFromEveryUser() {
         StubReports reports = new StubReports();
@@ -54,7 +50,6 @@ class GetReportUseCaseTest {
         assertTrue(listed.stream().anyMatch(r -> r.requestedBy().equals(BRUNO)));
     }
 
-    /** Relatório pendente não tem arquivo do outro lado, então o link não pode ser oferecido. */
     @Test
     void listingOffersDownloadOnlyForCompletedReports() {
         StubReports reports = new StubReports();

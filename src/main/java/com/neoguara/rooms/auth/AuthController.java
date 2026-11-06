@@ -43,9 +43,8 @@ public class AuthController {
 
         Cookie cookie = new Cookie("token", tokenResponse.token());
         cookie.setHttpOnly(true);
-        //cookie.setSecure(true);
         cookie.setPath("/");
-        cookie.setMaxAge(7 * 24 * 60 * 60); // 7 dias
+        cookie.setMaxAge(7 * 24 * 60 * 60);
         response.addCookie(cookie);
 
         return ResponseEntity.ok(tokenResponse);

@@ -27,11 +27,9 @@ public class DownloadReportUseCase {
         Report report = repository.findById(ReportId.of(reportId))
                 .orElseThrow(() -> new ResourceNotFoundException("Report", reportId));
 
-        // Mesmo critério do acompanhamento: relatório alheio não existe para quem pergunta.
         if (!report.isOwnedBy(UserId.of(requesterId)))
             throw new ResourceNotFoundException("Report", reportId);
 
-        // Quem recusa o download de um relatório não concluído é a entidade, não este caso de uso.
         ReportArtifact artifact = report.requireArtifact();
 
         return new ReportDownload(

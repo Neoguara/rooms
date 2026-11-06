@@ -46,10 +46,6 @@ class PdfEventsByPeriodGeneratorTest {
         assertEquals(1, pageCountOf(pdf));
     }
 
-    /**
-     * A razão de as fontes serem declaradas com WINANSI. Na codificação padrão os acentos saem
-     * corrompidos, e o defeito só aparece ao abrir o documento — nunca na geração.
-     */
     @Test
     void accentedTextSurvivesTheEncoding() {
         String text = textOf(generate(
@@ -64,7 +60,6 @@ class PdfEventsByPeriodGeneratorTest {
         assertTrue(text.contains("Laboratório 1032"), text);
     }
 
-    /** É o que justifica a página em paisagem: identificador truncado convida a copiar valor inválido. */
     @Test
     void seriesIdIsPrintedInFull() {
         String text = textOf(generate(

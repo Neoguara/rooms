@@ -12,18 +12,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Subconjunto do RRULE do RFC 5545 — o suficiente para reserva de sala, e não mais que isso. A
- * sintaxe é a padrão de propósito, para que o cliente monte e leia a regra com bibliotecas prontas
- * (rrule.js e afins) sem precisar de tradução.
- *
- * <p>Suporta {@code FREQ} (DAILY, WEEKLY, MONTHLY), {@code INTERVAL}, {@code BYDAY} (só em WEEKLY)
- * e um limite, {@code COUNT} ou {@code UNTIL}.
- *
- * <p>O limite é <strong>obrigatório</strong>, ao contrário do RFC: aqui cada ocorrência vira uma
- * linha, e uma recorrência infinita não teria como ser materializada. Pelo mesmo motivo existe o
- * teto de {@value #MAX_OCCURRENCES}.
- */
 public record RecurrenceRule(
         Frequency frequency,
         int interval,
@@ -65,7 +53,6 @@ public record RecurrenceRule(
                 : Collections.unmodifiableSet(EnumSet.copyOf(byDay));
     }
 
-    /** Lê uma RRULE como {@code FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;COUNT=10}. */
     public static RecurrenceRule parse(String text) {
         Notification notification = Notification.create();
         notification.addErrorIf(text == null || text.isBlank(), "recurrenceRule must not be blank");
@@ -142,11 +129,6 @@ public record RecurrenceRule(
         }
     }
 
-    /**
-     * Aceita {@code yyyyMMdd} e a forma completa {@code yyyyMMddTHHmmssZ} que as bibliotecas de
-     * calendário costumam emitir. Só a data importa: o horário de cada ocorrência vem do evento,
-     * não da regra.
-     */
     private static LocalDate parseUntil(String value, Notification notification) {
         if (value == null) return null;
         try {
@@ -158,7 +140,10 @@ public record RecurrenceRule(
         }
     }
 
-    /** Forma canônica — é ela que fica persistida, não o texto original informado. */
+    public RecurrenceRule withByDay(Set<DayOfWeek> days) {
+        return new RecurrenceRule(frequency, interval, days, count, until);
+    }
+
     public String format() {
         StringBuilder text = new StringBuilder("FREQ=").append(frequency);
         if (interval != 1) text.append(";INTERVAL=").append(interval);

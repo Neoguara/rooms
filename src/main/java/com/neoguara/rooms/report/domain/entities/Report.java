@@ -14,20 +14,10 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-/**
- * Um relatório pedido por um usuário e produzido fora da requisição HTTP. Nasce {@code PENDING},
- * é retirado da fila por um worker que o move para {@code PROCESSING}, e termina em
- * {@code COMPLETED} ou {@code FAILED}. Não há reprocessamento: pedir de novo é criar outro
- * relatório, o que mantém cada arquivo amarrado às condições em que foi gerado.
- *
- * <p>Apesar da forma parecida, isto <em>não</em> é um {@code EventRequest}: relatório não passa por
- * aprovação, porque só lê a agenda. A semelhança entre os dois é o ciclo de vida, não a regra.
- */
 @Entity
 @Table(name = "reports")
 public class Report {
 
-    /** Tamanho máximo do motivo de falha gravado. Ver {@link #fail(String)}. */
     private static final int MAX_FAILURE_REASON_LENGTH = 500;
 
     @EmbeddedId
@@ -49,7 +39,6 @@ public class Report {
     @Enumerated(EnumType.STRING)
     private ReportStatus status;
 
-    /** Nulo até concluir. É o ponteiro para o arquivo, nunca o arquivo. */
     @Embedded
     private ReportArtifact artifact;
 
@@ -85,7 +74,6 @@ public class Report {
         return report;
     }
 
-    /** Marca o início do processamento. A guarda impede que dois workers assumam o mesmo relatório. */
     public void start() {
         if (this.status != ReportStatus.PENDING)
             throw new InvalidStateException("Only pending reports can start processing");
@@ -102,11 +90,6 @@ public class Report {
         this.finishedAt = LocalDateTime.now();
     }
 
-    /**
-     * Encerra o relatório em falha. O motivo é truncado em vez de recusado: perder o rastro de uma
-     * exceção verbosa é pior do que guardá-la pela metade, e sem isto o relatório ficaria preso em
-     * {@code PROCESSING} — com o cliente fazendo polling para sempre.
-     */
     public void fail(String reason) {
         requireProcessing("failed");
         this.failureReason = truncate(reason);
@@ -114,7 +97,6 @@ public class Report {
         this.finishedAt = LocalDateTime.now();
     }
 
-    /** Descarta o arquivo mantendo o registro de que o relatório existiu e para quem. */
     public void expire() {
         if (this.status != ReportStatus.COMPLETED)
             throw new InvalidStateException("Only completed reports can expire");
@@ -122,10 +104,6 @@ public class Report {
         this.artifact = null;
     }
 
-    /**
-     * Devolve o artefato ou recusa o download. A checagem mora aqui, e não no controller, para que
-     * nenhum caminho novo até o arquivo possa esquecê-la.
-     */
     public ReportArtifact requireArtifact() {
         if (this.status == ReportStatus.EXPIRED)
             throw new InvalidStateException("This report has expired and is no longer available");

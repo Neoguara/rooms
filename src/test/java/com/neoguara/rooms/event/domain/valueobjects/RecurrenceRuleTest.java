@@ -36,7 +36,6 @@ class RecurrenceRuleTest {
         assertEquals(LocalDate.of(2026, 9, 30), RecurrenceRule.parse("FREQ=DAILY;UNTIL=20260930").until());
     }
 
-    /** As bibliotecas de calendário emitem a forma longa; só a data interessa. */
     @Test
     void readsUntilInTheFullCalendarForm() {
         assertEquals(

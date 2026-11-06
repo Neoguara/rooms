@@ -14,13 +14,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/**
- * Traduz id de sala no rótulo que aparece no relatório: nome, código e prédio.
- *
- * <p>Carrega salas e prédios de uma vez em vez de consultar por id. São duas consultas fixas contra
- * dezenas de registros, enquanto o caminho por id seria uma consulta por sala distinta do período —
- * o N+1 clássico, aqui dentro de um laço que já percorre a agenda inteira.
- */
 @Component
 public class RoomReportDataAdapter implements RoomReportDataPort {
 
@@ -46,8 +39,6 @@ public class RoomReportDataAdapter implements RoomReportDataPort {
                 .collect(Collectors.toMap(
                         room -> room.getId().id(),
                         room -> label(room, buildingNames),
-                        // Ids são únicos, mas um merge explícito evita que uma duplicata inesperada
-                        // derrube a geração inteira com IllegalStateException.
                         (first, second) -> first
                 ));
     }

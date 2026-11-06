@@ -11,7 +11,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-/** Agenda do intervalo em CSV. As colunas vêm de {@link EventsByPeriodTable}. */
 @Component
 public class CsvEventsByPeriodGenerator implements ReportGenerator {
 
@@ -41,8 +40,6 @@ public class CsvEventsByPeriodGenerator implements ReportGenerator {
     public byte[] generate(ReportParameters parameters) {
         List<List<String>> rows = EventsByPeriodTable.rows(eventData, roomData, parameters);
 
-        // Intervalo sem nenhum evento gera arquivo só com cabeçalho, e não uma falha: não achar
-        // nada é uma resposta legítima da agenda.
         return CsvWriter.write(EventsByPeriodTable.HEADERS, rows, separator, withBom);
     }
 }

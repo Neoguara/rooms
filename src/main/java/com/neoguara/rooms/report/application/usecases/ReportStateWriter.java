@@ -9,18 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Grava as transições de estado do relatório, cada uma na própria transação.
- *
- * <p>É um bean separado de {@link GenerateReportUseCase} por necessidade, não por gosto: anotar
- * métodos da própria classe com {@code @Transactional} e chamá-los de dentro dela não passa pelo
- * proxy do Spring, e a anotação viraria decoração silenciosa. Só a chamada entre beans distintos
- * cria transação de verdade.
- *
- * <p>{@code REQUIRES_NEW} garante que marcar {@code FAILED} seja gravado mesmo quando a transação
- * de quem chamou for descartada — sem isso, a falha desapareceria junto com o rollback e o
- * relatório ficaria preso em {@code PROCESSING}.
- */
 @Service
 public class ReportStateWriter {
 

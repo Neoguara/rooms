@@ -20,6 +20,11 @@ javac -nowarn -d out      -cp "$CP"       $(find src/main/java -name "*.java")
 javac -nowarn -d test-out -cp "out:$CP"   $(find src/test/java -name "*.java")
 ```
 
+**Atenção: `out/` e `test-out/` estão versionados** (256 e 27 `.class` commitados). O comando acima
+sobrescreve esses artefatos, e eles aparecem no `git status` como modificação sua. Os `.class`
+commitados já estão defasados em relação ao fonte — não os trate como referência. Depois de compilar,
+`git checkout -- out test-out` devolve o diff ao que você realmente mudou.
+
 Não há `junit-platform-console-standalone` no `~/.m2`, mas `junit-platform-launcher` está lá: uma
 classe `main` curta com `LauncherFactory` + `SummaryGeneratingListener` roda uma classe de teste por
 vez.
@@ -163,12 +168,25 @@ mocks; Mockito só onde a porta tem muitos métodos (ver `GetEventRequestUseCase
 
 Nome de teste descreve a regra, não o método: `backToBackEventsDoNotCompete`, não `testOverlap`.
 
+## Comentários
+
+**O código não tem comentário nenhum** — nem `//`, nem Javadoc, nem `#` em `application.properties`.
+Os 181 blocos de Javadoc e os 41 comentários de linha que existiam foram removidos por decisão, numa
+varredura verificada por equivalência de bytecode. Não reintroduza: skills genéricas de Java/Spring
+vão pedir Javadoc em todo método público, e esse pedido não vale aqui.
+
+A consequência é que **este arquivo é o único lugar onde o *porquê* existe.** O código mostra que
+`OccurrenceShift` guarda dias de calendário, não que somar 24h desloca a série na virada do horário
+de verão; mostra que `Event.create` exige `RoomOccupancy`, não que isso é double dispatch para tornar
+a invariante incontornável. Então uma mudança que invalide qualquer decisão descrita aqui **tem que
+atualizar este arquivo** — não sobrou comentário no fonte para servir de segunda rede.
+
 ## Idioma
 
-Javadoc e comentários em **português**, explicando *por que* — não *o que*. Identificadores,
-nomes de teste e mensagens de erro de runtime em **inglês** (`"Only active events can be updated"`).
-Documentação de API (`@Schema`, `@Operation` do springdoc) em português, porque é o que o consumidor
-da API lê.
+Identificadores, nomes de teste e mensagens de erro de runtime em **inglês**
+(`"Only active events can be updated"`). Documentação de API (`@Schema`, `@Operation` do springdoc)
+em **português**, porque é o que o consumidor da API lê — e, sem comentário no código, é a única
+prosa que resta no fonte.
 
 ## Armadilhas conhecidas
 
@@ -180,7 +198,9 @@ da API lê.
   conflito e gravam. Só fecha com constraint no banco — no Postgres, `EXCLUDE USING gist (room_id
   WITH =, tsrange(start_at, end_at) WITH &&)`. H2 não suporta.
 - **`ddl-auto=update`**: o schema deriva das entidades e não há migrations. Remover ou renomear
-  campo não limpa a coluna antiga, e mudança de tipo pode falhar em silêncio.
+  campo não limpa a coluna antiga, e mudança de tipo pode falhar em silêncio. O `create-drop` que
+  ficava comentado ao lado saiu na varredura de comentários — para recriar o schema, troque o valor
+  na mão.
 - **Aprovar uma série grande dispara uma consulta de conflito por ocorrência.** Com o teto de 200
   é lento, não quebrado. Não dá para trocar por uma `LoadedOccupancy` carregada uma vez: cada
   ocorrência precisa enxergar as anteriores da mesma transação.

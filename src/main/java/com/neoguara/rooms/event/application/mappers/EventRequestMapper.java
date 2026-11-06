@@ -20,7 +20,6 @@ public class EventRequestMapper {
         return toResponse(eventRequest, changeItems, List.of());
     }
 
-    /** Resposta de uma submissão, que leva junto os choques de sala antecipados como aviso. */
     public static EventRequestResponse toResponse(
             EventRequest eventRequest,
             List<EventChangeItem> changeItems,

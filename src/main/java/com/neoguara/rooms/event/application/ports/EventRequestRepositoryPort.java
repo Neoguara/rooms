@@ -11,6 +11,5 @@ public interface EventRequestRepositoryPort {
     Optional<EventRequest> findById(EventRequestId id);
     List<EventRequest> findAll();
 
-    /** Indica se já existe um grupo criado para desfazer a decisão deste grupo. */
     boolean hasReversal(EventRequestId eventRequestId);
 }

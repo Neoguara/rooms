@@ -78,7 +78,6 @@ class PeriodTest {
 
     @Test
     void overlappingPeriodsAreAllowed() {
-        // O período é rótulo de horário, não reserva: grades diferentes cobrem o mesmo intervalo.
         assertDoesNotThrow(() -> Period.create("Manhã A", "Grade integral",
                 LocalTime.of(8, 10), LocalTime.of(10, 20), "#1E88E5"));
         assertDoesNotThrow(() -> Period.create("Manhã B", "Grade técnica",

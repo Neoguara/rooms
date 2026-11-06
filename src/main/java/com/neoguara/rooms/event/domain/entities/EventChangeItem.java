@@ -10,10 +10,6 @@ import com.neoguara.rooms.shared.domain.exceptions.InvalidStateException;
 import com.neoguara.rooms.shared.domain.validation.Notification;
 import jakarta.persistence.*;
 
-/**
- * Uma alteração a ser feita em um evento. Não tem status próprio: quem é aprovado ou rejeitado é
- * o {@link EventRequest} que a contém, e é dele que ela herda a situação em que está.
- */
 @Entity
 @Table(name = "event_change_items")
 public class EventChangeItem {
@@ -31,14 +27,9 @@ public class EventChangeItem {
     @Enumerated(EnumType.STRING)
     private EventChangeType type;
 
-    /** Posição do item dentro do grupo, preservando a ordem em que foi submetido. */
     @Column(name = "item_position")
     private Integer position;
 
-    /**
-     * Item que esta alteração desfaz. Nulo em alterações que não são reversões. Guarda o par exato
-     * dentro do grupo revertido, que a reversão reordena e portanto não daria para inferir.
-     */
     @Embedded
     @AttributeOverride(name = "id", column = @Column(name = "reversal_of"))
     private EventChangeItemId reversalOf;
@@ -123,15 +114,10 @@ public class EventChangeItem {
         return validated(eventRequestId, position, EventChangeType.DISCARD, event.getId(), snapshotOf(event), null);
     }
 
-    /** Registra que esta alteração existe para desfazer a decisão tomada sobre {@code original}. */
     public void markAsReversalOf(EventChangeItemId original) {
         this.reversalOf = original;
     }
 
-    /**
-     * Guarda qual evento a aprovação deste CREATE acabou de produzir. Sem isso não haveria como
-     * saber, mais tarde, qual evento reverter.
-     */
     public void linkCreatedEvent(EventId createdEventId) {
         if (this.type != EventChangeType.CREATE)
             throw new InvalidStateException("Only CREATE changes produce a new event");

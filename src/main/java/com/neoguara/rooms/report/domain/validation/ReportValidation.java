@@ -22,8 +22,6 @@ public class ReportValidation implements Validator<Report> {
                 .addErrorIf(parameters.startAt() == null, "startAt is required")
                 .addErrorIf(parameters.endAt() == null, "endAt is required");
 
-        // A comparação só faz sentido com as duas pontas presentes; sem esta saída, um intervalo
-        // sem início acusaria "endAt must be after startAt" além do erro que o cliente já viu.
         if (parameters.startAt() == null || parameters.endAt() == null) return;
 
         notification.addErrorIf(

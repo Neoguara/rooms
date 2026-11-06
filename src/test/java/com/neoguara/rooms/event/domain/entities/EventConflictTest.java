@@ -23,7 +23,6 @@ class EventConflictTest {
     private static final LocalDateTime ELEVEN = LocalDateTime.of(2026, 9, 1, 11, 0);
     private static final LocalDateTime NOON = LocalDateTime.of(2026, 9, 1, 12, 0);
 
-    /** Agenda vazia: nada segura a sala. */
     private static final RoomOccupancy FREE = (roomId, startAt, endAt) -> List.of();
 
     private static RoomOccupancy taken(Event... events) {

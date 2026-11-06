@@ -12,10 +12,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-/**
- * Guarda os arquivos em disco, num diretório configurável. O banco fica só com a chave — em H2 em
- * arquivo, disputado por lock com a aplicação, uma coluna BLOB seria o pior lugar para os bytes.
- */
 @Component
 public class FileSystemReportStorageAdapter implements ReportStoragePort {
 
@@ -25,10 +21,6 @@ public class FileSystemReportStorageAdapter implements ReportStoragePort {
         this.root = Paths.get(path).toAbsolutePath().normalize();
     }
 
-    /**
-     * A chave é o id do relatório, não o nome exibido. O nome vem do tipo e da data e repetiria
-     * entre relatórios; o id não repete, então dois pedidos iguais nunca sobrescrevem um ao outro.
-     */
     @Override
     public String store(ReportId id, String filename, byte[] content) {
         String storageKey = id.id() + extensionOf(filename);
@@ -59,10 +51,6 @@ public class FileSystemReportStorageAdapter implements ReportStoragePort {
         }
     }
 
-    /**
-     * As chaves são geradas a partir de UUID e nunca vêm do cliente, mas a conferência custa uma
-     * linha: se alguma vez passarem a vir, um {@code ../} não deve alcançar fora do diretório.
-     */
     private Path resolve(String storageKey) {
         Path resolved = root.resolve(storageKey).normalize();
         if (!resolved.startsWith(root))

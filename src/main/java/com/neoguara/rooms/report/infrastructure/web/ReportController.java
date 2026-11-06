@@ -163,8 +163,6 @@ public class ReportController {
                         .toString())
                 .contentType(MediaType.parseMediaType(download.contentType()))
                 .contentLength(download.sizeBytes())
-                // InputStreamResource em vez dos bytes: o arquivo vai para a resposta em fluxo,
-                // sem passar inteiro pela memória do servidor.
                 .body(new InputStreamResource(download.content()));
     }
 }

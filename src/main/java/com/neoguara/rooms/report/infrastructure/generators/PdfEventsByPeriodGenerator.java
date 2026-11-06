@@ -28,17 +28,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/**
- * Agenda do intervalo em PDF, com as mesmas colunas do CSV — as duas saídas leem
- * {@link EventsByPeriodTable}, então não podem divergir.
- *
- * <p>Página em paisagem porque são sete colunas e uma delas carrega o UUID da série por inteiro.
- * Em retrato, ou o identificador seria truncado — e identificador truncado é pior que ausente, já
- * que convida a copiar um valor que não funciona — ou as demais colunas ficariam ilegíveis.
- *
- * <p>As fontes são declaradas com {@code WINANSI}: na codificação padrão os acentos do português
- * saem corrompidos no documento.
- */
 @Component
 public class PdfEventsByPeriodGenerator implements ReportGenerator {
 
@@ -50,7 +39,6 @@ public class PdfEventsByPeriodGenerator implements ReportGenerator {
 
     private static final Color HEADER_BACKGROUND = new Color(0xEE, 0xEE, 0xEE);
 
-    /** Proporções entre as colunas de {@link EventsByPeriodTable#HEADERS}, na mesma ordem. */
     private static final float[] COLUMN_WIDTHS = {3.2f, 3.2f, 1.6f, 1.6f, 1.0f, 1.3f, 3.0f};
 
     private static final DateTimeFormatter TIMESTAMP = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -81,8 +69,6 @@ public class PdfEventsByPeriodGenerator implements ReportGenerator {
 
             document.open();
             document.add(heading(parameters, rows));
-            // Ao contrário do CSV, que sai só com cabeçalho, aqui vale a frase: uma tabela vazia
-            // num documento para leitura passa impressão de arquivo quebrado.
             document.add(rows.isEmpty()
                     ? new Paragraph("Nenhum evento no período.", BODY_FONT)
                     : table(rows));
@@ -106,10 +92,6 @@ public class PdfEventsByPeriodGenerator implements ReportGenerator {
         return heading;
     }
 
-    /**
-     * O rótulo da sala é reaproveitado da primeira linha em vez de consultado outra vez — num
-     * relatório restrito a uma sala, todas as linhas trazem a mesma.
-     */
     private static String scope(ReportParameters parameters, List<List<String>> rows) {
         if (!parameters.isRoomScoped()) return "Salas: todas";
         return "Sala: " + (rows.isEmpty() ? parameters.roomId().toString() : rows.getFirst().get(1));
@@ -118,8 +100,6 @@ public class PdfEventsByPeriodGenerator implements ReportGenerator {
     private static Element table(List<List<String>> rows) {
         PdfPTable table = new PdfPTable(COLUMN_WIDTHS);
         table.setWidthPercentage(100);
-        // Repete o cabeçalho em toda página: sem isto, da segunda em diante não dá para saber que
-        // coluna é qual.
         table.setHeaderRows(1);
 
         for (String header : EventsByPeriodTable.HEADERS) {
@@ -140,7 +120,6 @@ public class PdfEventsByPeriodGenerator implements ReportGenerator {
         return cell;
     }
 
-    /** Numeração de página, escrita ao fim de cada uma — só o writer sabe em qual está. */
     private static final class PageFooter extends PdfPageEventHelper {
 
         @Override

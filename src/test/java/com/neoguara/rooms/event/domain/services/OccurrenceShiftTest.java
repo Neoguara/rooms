@@ -52,10 +52,6 @@ class OccurrenceShiftTest {
         assertEquals(LocalDateTime.of(2026, 9, 7, 14, 0), shift.startFrom(TUESDAY_TWO_PM.plusWeeks(1)));
     }
 
-    /**
-     * O motivo de o deslocamento guardar dias de calendário, e não uma duração corrida: somar 24h
-     * atravessa a virada do horário de verão e desloca o horário local da série inteira.
-     */
     @Test
     void timeOfDaySurvivesTheDaylightSavingBoundary() {
         var october = LocalDateTime.of(2026, 10, 10, 14, 0);

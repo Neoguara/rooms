@@ -84,10 +84,6 @@ class ReportLifecycleTest {
         assertThrows(InvalidStateException.class, report::requireArtifact);
     }
 
-    /**
-     * O motivo vem de exceções, que não têm tamanho previsível. Recusar a gravação deixaria o
-     * relatório preso em PROCESSING, que é bem pior do que guardar a mensagem pela metade.
-     */
     @Test
     void failureReasonLongerThanTheColumnIsTruncatedInsteadOfRejected() {
         Report report = pendingReport();
@@ -134,7 +130,6 @@ class ReportLifecycleTest {
         assertEquals(List.of("endAt must be after startAt"), error.getNotification().getErrors());
     }
 
-    /** Intervalo de duração zero não apura nada; o semiaberto do sistema já o deixaria vazio. */
     @Test
     void intervalOfZeroLengthIsRejected() {
         assertThrows(DomainValidationException.class,
@@ -142,10 +137,6 @@ class ReportLifecycleTest {
                         ReportParameters.of(START, START, null)));
     }
 
-    /**
-     * É a razão de ReportParameters não guardar nulo no construtor compacto, ao contrário dos VOs
-     * de identidade: quem preencheu o formulário errado vê tudo que falta de uma vez.
-     */
     @Test
     void everyMissingFieldIsReportedAtOnce() {
         DomainValidationException error = assertThrows(DomainValidationException.class,

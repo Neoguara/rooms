@@ -11,11 +11,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Entrega a agenda ao módulo {@code report} no formato que ele pede. A conversão para
- * {@link EventReportRow} acontece aqui, e não do outro lado, porque é o módulo dono do dado que
- * deve saber traduzi-lo — {@code report} nunca enxerga a entidade {@code Event}.
- */
 @Component
 public class EventReportDataAdapter implements EventReportDataPort {
 

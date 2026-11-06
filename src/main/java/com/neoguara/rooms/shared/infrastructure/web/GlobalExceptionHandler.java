@@ -28,11 +28,6 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /**
-     * Responde 404 para URLs que não existem. Sem este tratamento o 404 do Spring vira um forward
-     * para {@code /error}, que o filtro de autenticação não processa — a resposta que chegaria ao
-     * cliente seria um 403 enganoso, sugerindo falta de permissão em vez de rota inexistente.
-     */
     @ExceptionHandler(NoResourceFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleNoResourceFound(NoResourceFoundException ex) {
@@ -45,7 +40,6 @@ public class GlobalExceptionHandler {
         return notFound(ex.getHttpMethod(), ex.getRequestURL());
     }
 
-    /** Responde 405 quando a URL existe mas não aceita o método usado, pelo mesmo motivo. */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
     public ErrorResponse handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
@@ -156,10 +150,6 @@ public class GlobalExceptionHandler {
         return value.length() <= 60 ? value : value.substring(0, 57) + "...";
     }
 
-    /**
-     * Descreve, em termos da API, o que o campo esperava receber. Devolve string vazia para tipos
-     * sem uma descrição melhor do que o próprio nome da classe, que não deve vazar na resposta.
-     */
     private String expectationOf(Class<?> type) {
         if (type == null) return "";
         if (type.isEnum()) {
@@ -183,7 +173,6 @@ public class GlobalExceptionHandler {
         return expectation == null ? "" : ": expected " + expectation;
     }
 
-    /** Valores aceitos no discriminador de uma hierarquia polimórfica, lidos de {@code @JsonSubTypes}. */
     private String acceptedTypeIds(Class<?> baseType) {
         JsonSubTypes subTypes = baseType.getAnnotation(JsonSubTypes.class);
         if (subTypes == null) return null;
@@ -195,7 +184,6 @@ public class GlobalExceptionHandler {
                 .orElse(null);
     }
 
-    /** Percorre a cadeia de causas até achar o erro de desserialização, que nem sempre é a causa direta. */
     private DatabindException firstDatabindException(Throwable ex) {
         for (Throwable cause = ex.getCause(); cause != null; cause = cause.getCause()) {
             if (cause instanceof DatabindException databind) return databind;
@@ -203,7 +191,6 @@ public class GlobalExceptionHandler {
         return null;
     }
 
-    /** Caminho do campo dentro do JSON, como `changes[0].titulo`. */
     private String pathOf(DatabindException ex) {
         StringBuilder path = new StringBuilder();
         for (DatabindException.Reference reference : ex.getPath()) {

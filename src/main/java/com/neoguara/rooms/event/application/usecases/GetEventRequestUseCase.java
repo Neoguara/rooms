@@ -58,10 +58,6 @@ public class GetEventRequestUseCase {
                 .toList();
     }
 
-    /**
-     * Só grupos pendentes recebem aviso de conflito: num grupo já decidido não há o que avisar —
-     * as alterações aprovadas já estão na agenda, e as rejeitadas nunca chegaram nela.
-     */
     private List<EventConflict> conflictsOf(
             EventRequest eventRequest,
             List<EventChangeItem> items,
@@ -82,10 +78,6 @@ public class GetEventRequestUseCase {
                 .toList();
     }
 
-    /**
-     * Carrega de uma vez a faixa da agenda que cobre todos os grupos pendentes. Sem isso a listagem
-     * dispararia uma consulta por alteração de cada grupo.
-     */
     private RoomOccupancy agendaFor(List<EventChangeItem> items) {
         var claims = EventRequestConflicts.claims(items);
         if (claims.isEmpty()) return LoadedOccupancy.of(List.of());

@@ -61,7 +61,6 @@ class RequestEventChangesUseCaseTest {
                 false, "FREQ=WEEKLY;COUNT=3", seriesId, FREE);
     }
 
-    /** Com BYDAY, que é o único caso em que a regra é reescrita ao mover a série. */
     private Event weeklyOccurrence(SeriesId seriesId, LocalDateTime startAt) {
         return Event.create(RoomId.of(ROOM), "Daily", null, startAt, startAt.plusMinutes(30),
                 false, "FREQ=WEEKLY;BYDAY=TU;COUNT=2", seriesId, FREE);
@@ -90,7 +89,6 @@ class RequestEventChangesUseCaseTest {
         response.changes().forEach(change -> assertEquals(EventChangeType.CREATE.name(), change.type()));
     }
 
-    /** Só a expansão amarra as ocorrências; sem um id comum não haveria série. */
     @Test
     void everyOccurrenceOfTheSameCreationSharesOneSeries() {
         var response = useCase.execute(AUTHOR, submit(creation("FREQ=DAILY;COUNT=4")));
@@ -101,7 +99,6 @@ class RequestEventChangesUseCaseTest {
         assertNotNull(seriesIds.getFirst());
     }
 
-    /** Duas criações recorrentes no mesmo pedido são séries distintas. */
     @Test
     void separateCreationsDoNotShareASeries() {
         var response = useCase.execute(
@@ -111,7 +108,6 @@ class RequestEventChangesUseCaseTest {
         assertEquals(2, response.changes().stream().map(change -> change.newSeriesId()).distinct().count());
     }
 
-    /** Um evento avulso no meio de recorrentes não ganha série nem atrapalha a numeração. */
     @Test
     void expansionAndPlainChangesShareOneGroup() {
         var response = useCase.execute(AUTHOR, submit(creation("FREQ=DAILY;COUNT=2"), creation(null)));
@@ -169,7 +165,6 @@ class RequestEventChangesUseCaseTest {
         assertEquals(TUESDAY_NINE.plusWeeks(1), response.changes().getFirst().oldStartAt());
     }
 
-    /** Um cancelamento avulso anterior não pode derrubar o cancelamento da série inteira. */
     @Test
     void alreadyCancelledOccurrencesAreSkippedInBulk() {
         var series = new SeriesId();
@@ -216,7 +211,6 @@ class RequestEventChangesUseCaseTest {
                 reference.getRecurrenceRule(), ROOM, scope);
     }
 
-    /** O caso que motivou o delta: a série inteira sai de terça e vai para quarta. */
     @Test
     void movingTheWholeSeriesShiftsEveryOccurrence() {
         var series = new SeriesId();
@@ -238,7 +232,6 @@ class RequestEventChangesUseCaseTest {
         assertEquals(TUESDAY_NINE.plusDays(1).withHour(12), response.changes().get(0).newEndAt());
     }
 
-    /** Mexer a série toda de dia reescreve o BYDAY, senão a regra passaria a mentir. */
     @Test
     void movingTheWholeSeriesRewritesByDay() {
         var series = new SeriesId();
@@ -254,7 +247,6 @@ class RequestEventChangesUseCaseTest {
         assertEquals("FREQ=WEEKLY;BYDAY=WE;COUNT=2", response.changes().getFirst().newRecurrenceRule());
     }
 
-    /** Movendo só parte da série, nenhuma RRULE única descreveria o resultado: a regra fica. */
     @Test
     void movingPartOfTheSeriesLeavesTheRuleAlone() {
         var series = new SeriesId();
@@ -272,7 +264,6 @@ class RequestEventChangesUseCaseTest {
         assertEquals("FREQ=WEEKLY;BYDAY=TU;COUNT=2", response.changes().getFirst().newRecurrenceRule());
     }
 
-    /** Sem escopo, a data enviada vale literalmente, e só para aquele evento. */
     @Test
     void singleOccurrenceUpdateUsesTheDateLiterally() {
         var series = new SeriesId();
@@ -299,7 +290,6 @@ class RequestEventChangesUseCaseTest {
         assertThrows(InvalidStateException.class, () -> useCase.execute(AUTHOR, submit(change)));
     }
 
-    /** Sem escopo, o comportamento de antes: um item, e o estado é conferido só na aprovação. */
     @Test
     void omittedScopeTouchesOnlyTheEventInformed() {
         var series = new SeriesId();

@@ -9,22 +9,11 @@
     </style>
 </head>
 <body>
-<!--
-  Lê o mesmo documento OpenAPI do Swagger UI (/v3/api-docs), gerado pelo springdoc a partir das
-  anotações dos controllers. Nada aqui descreve endpoint: trocar de interface não pode virar uma
-  segunda fonte de verdade para a documentação.
-
-  O bundle vem do jsDelivr, então a página exige internet no navegador. Para uso offline, baixe
-  https://cdn.jsdelivr.net/npm/@scalar/api-reference@1 para este diretório e aponte o src para o
-  arquivo local.
--->
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1"></script>
 <script>
     Scalar.createApiReference('#app', {
         url: '/v3/api-docs',
-        // A API é toda bearer JWT (ver OpenApiConfig): já deixa o esquema certo selecionado para
-        // o token obtido em /auth/login ser colado sem procurar onde.
         authentication: {
             preferredSecurityScheme: 'bearerAuth',
         },

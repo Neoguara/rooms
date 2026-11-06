@@ -11,16 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Monta as linhas do relatório de eventos por período, já formatadas como texto.
- *
- * <p>É compartilhada entre o gerador de CSV e o de PDF porque os dois mostram exatamente a mesma
- * tabela — só mudam o desenho. Deixar cada um buscar e formatar por conta própria faria as colunas
- * divergirem na primeira alteração que alguém esquecesse de repetir do outro lado.
- *
- * <p>Os cabeçalhos estão em português porque quem lê o arquivo é o consumidor da API, mesma razão
- * pela qual a documentação do springdoc também está.
- */
 final class EventsByPeriodTable {
 
     static final List<String> HEADERS =
@@ -39,7 +29,6 @@ final class EventsByPeriodTable {
                 ? eventData.findForReportByRoom(parameters.roomId(), parameters.startAt(), parameters.endAt())
                 : eventData.findForReport(parameters.startAt(), parameters.endAt());
 
-        // Um lote só para todas as salas do resultado, em vez de uma consulta por linha.
         Map<UUID, String> roomLabels = roomData.resolveRoomLabels(
                 rows.stream().map(EventReportRow::roomId).distinct().toList());
 
@@ -49,8 +38,6 @@ final class EventsByPeriodTable {
     private static List<String> toLine(EventReportRow row, Map<UUID, String> roomLabels) {
         return List.of(
                 text(row.title()),
-                // Sala apagada depois do evento cai no id: some do mapa, mas a linha ainda precisa
-                // identificar onde aquilo aconteceu.
                 roomLabels.getOrDefault(row.roomId(), String.valueOf(row.roomId())),
                 timestamp(row.startAt()),
                 timestamp(row.endAt()),

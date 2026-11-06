@@ -10,10 +10,6 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-/**
- * Registro imutável da decisão tomada sobre um grupo de alterações. Nunca é atualizado: cada
- * aprovação ou rejeição insere uma nova linha, formando o histórico de auditoria.
- */
 @Entity
 @Table(name = "approvals")
 public class Approval {

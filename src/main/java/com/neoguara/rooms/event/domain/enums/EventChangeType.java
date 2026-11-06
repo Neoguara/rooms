@@ -5,6 +5,5 @@ public enum EventChangeType {
     UPDATE,
     CANCEL,
     REACTIVATE,
-    /** Descarta um evento criado por engano. Não é solicitável direto: só surge ao reverter um CREATE. */
     DISCARD
 }

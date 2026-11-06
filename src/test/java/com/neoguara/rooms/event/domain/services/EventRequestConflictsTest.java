@@ -65,10 +65,6 @@ class EventRequestConflictsTest {
         assertTrue(EventRequestConflicts.preview(List.of(create), agendaWith(occupant)).isEmpty());
     }
 
-    /**
-     * O caso que obriga a simulação a respeitar a ordem: sem carregar o que o item anterior
-     * liberou, o reaproveitamento do horário viraria um conflito falso.
-     */
     @Test
     void slotFreedEarlierInTheGroupCanBeReused() {
         Event occupant = event(ROOM, "Retrospectiva", TEN, NOON);
@@ -78,7 +74,6 @@ class EventRequestConflictsTest {
         assertTrue(EventRequestConflicts.preview(List.of(cancel, create), agendaWith(occupant)).isEmpty());
     }
 
-    /** E o inverso: reaproveitar antes de liberar continua sendo conflito. */
     @Test
     void reusingASlotBeforeFreeingItIsWarned() {
         Event occupant = event(ROOM, "Retrospectiva", TEN, NOON);
@@ -141,10 +136,6 @@ class EventRequestConflictsTest {
         assertEquals("Planejamento", conflicts.getFirst().occupant().title());
     }
 
-    /**
-     * Depois de aprovado, o CREATE passa a responder pelo evento que produziu — senão a criação
-     * apareceria disputando a sala com o próprio evento que ela criou.
-     */
     @Test
     void approvedCreationDoesNotCompeteWithTheEventItProduced() {
         Event created = event(ROOM, "Planejamento", TEN, NOON);

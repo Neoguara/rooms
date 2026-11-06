@@ -28,11 +28,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Testa o worker com {@link ReportStateWriter} de verdade sobre um repositório em memória. As
- * transações não existem fora do Spring, mas a sequência de estados é a mesma — e é ela que
- * garante que nenhuma falha deixe o relatório parado em {@code PROCESSING}.
- */
 class GenerateReportUseCaseTest {
 
     private static final LocalDateTime START = LocalDateTime.of(2026, 9, 1, 8, 0);
@@ -67,10 +62,6 @@ class GenerateReportUseCaseTest {
         assertTrue(filename.endsWith(".csv"), filename);
     }
 
-    /**
-     * Ninguém está esperando a resposta: se a exceção subisse, o relatório ficaria PROCESSING para
-     * sempre e o cliente faria polling sem fim.
-     */
     @Test
     void failedGenerationIsRecordedOnTheReportInsteadOfEscaping() {
         InMemoryReports reports = new InMemoryReports();
@@ -98,10 +89,6 @@ class GenerateReportUseCaseTest {
         assertEquals("NullPointerException", reports.get(report.getId()).getFailureReason());
     }
 
-    /**
-     * Marcar PROCESSING acontece fora do try de propósito. Se um segundo worker pegasse o mesmo
-     * relatório, marcá-lo como falho apagaria o resultado de quem o está gerando de verdade.
-     */
     @Test
     void reportAlreadyTakenByAnotherWorkerIsNotOverwritten() {
         InMemoryReports reports = new InMemoryReports();

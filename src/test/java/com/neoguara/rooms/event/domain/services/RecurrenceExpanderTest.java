@@ -56,13 +56,12 @@ class RecurrenceExpanderTest {
 
     @Test
     void weeklyWithoutByDayRepeatsOnTheSameWeekday() {
-        var start = LocalDateTime.of(2026, 9, 1, 9, 0); // terça
+        var start = LocalDateTime.of(2026, 9, 1, 9, 0);
         assertEquals(
                 List.of(start, start.plusWeeks(1), start.plusWeeks(2)),
                 startsOf("FREQ=WEEKLY;COUNT=3", start, start.plusHours(1)));
     }
 
-    /** 01/09/2026 é terça: a série pega quarta e sexta da mesma semana, depois a segunda seguinte. */
     @Test
     void weeklyByDayEmitsEachListedDayInWeekOrder() {
         var start = LocalDateTime.of(2026, 9, 1, 9, 0);
@@ -75,10 +74,9 @@ class RecurrenceExpanderTest {
                 startsOf("FREQ=WEEKLY;BYDAY=MO,WE,FR;COUNT=4", start, start.plusHours(1)));
     }
 
-    /** O BYDAY pode citar um dia já passado na primeira semana — ele não pode voltar no tempo. */
     @Test
     void weeklyByDaySkipsDaysBeforeTheStart() {
-        var start = LocalDateTime.of(2026, 9, 3, 9, 0); // quinta
+        var start = LocalDateTime.of(2026, 9, 3, 9, 0);
         assertEquals(
                 LocalDateTime.of(2026, 9, 7, 9, 0),
                 startsOf("FREQ=WEEKLY;BYDAY=MO;COUNT=1", start, start.plusHours(1)).getFirst());
@@ -86,7 +84,7 @@ class RecurrenceExpanderTest {
 
     @Test
     void weeklyByDayRespectsInterval() {
-        var start = LocalDateTime.of(2026, 9, 7, 9, 0); // segunda
+        var start = LocalDateTime.of(2026, 9, 7, 9, 0);
         assertEquals(
                 List.of(
                         LocalDateTime.of(2026, 9, 7, 9, 0),
@@ -103,7 +101,6 @@ class RecurrenceExpanderTest {
                 startsOf("FREQ=DAILY;UNTIL=20260903", start, start.plusHours(1)));
     }
 
-    /** Somar mês a mês faria 31/01 virar 28/02 e depois 28/03; a partir da origem, volta para 31/03. */
     @Test
     void monthlyClampsShortMonthsWithoutDrifting() {
         var start = LocalDateTime.of(2026, 1, 31, 9, 0);
@@ -115,7 +112,6 @@ class RecurrenceExpanderTest {
                 startsOf("FREQ=MONTHLY;COUNT=3", start, start.plusHours(1)));
     }
 
-    /** O motivo de tudo andar em unidades de calendário: o horário local não pode escorregar. */
     @Test
     void timeOfDaySurvivesTheDaylightSavingBoundary() {
         var start = LocalDateTime.of(2026, 10, 10, 14, 0);

@@ -11,19 +11,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
-/**
- * Produz o arquivo de um relatório já registrado. Roda fora da requisição HTTP, acordado pelo
- * listener — ninguém está esperando a resposta, então toda falha precisa terminar gravada no
- * próprio relatório em vez de subir para um chamador que não existe.
- */
 @Service
 public class GenerateReportUseCase {
 
-    /**
-     * Único logger do projeto, e de propósito. Aqui não há requisição para carregar o erro de
-     * volta: {@code failureReason} guarda a mensagem truncada, e sem o log a pilha de execução —
-     * a parte que diz onde quebrou — se perderia por completo.
-     */
     private static final Logger log = LoggerFactory.getLogger(GenerateReportUseCase.class);
 
     private final ReportStateWriter stateWriter;
@@ -43,9 +33,6 @@ public class GenerateReportUseCase {
     public void execute(UUID reportId) {
         ReportId id = ReportId.of(reportId);
 
-        // Fora do try de propósito: se o relatório sumiu ou já saiu de PENDING, não há o que
-        // marcar como falha — marcar assim mesmo sobrescreveria o resultado de quem o processou
-        // de verdade.
         Report report = stateWriter.markProcessing(id);
 
         try {
@@ -76,7 +63,6 @@ public class GenerateReportUseCase {
         );
     }
 
-    /** Exceções sem mensagem — {@code NullPointerException} à frente — deixariam o motivo em branco. */
     private static String describe(RuntimeException e) {
         return e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
     }

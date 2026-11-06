@@ -12,10 +12,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Consulta de acompanhamento. Responde igual em qualquer estado — é o cliente que decide quando
- * parar de perguntar, olhando {@code status}.
- */
 @Service
 public class GetReportUseCase {
 
@@ -25,13 +21,6 @@ public class GetReportUseCase {
         this.repository = repository;
     }
 
-    /**
-     * Todos os relatórios, do mais recente para o mais antigo.
-     *
-     * <p>Não filtra por dono, ao contrário de {@link #execute}. A diferença é deliberada: aqui só
-     * saem metadados — o que foi pedido, quando e em que estado —, enquanto o arquivo em si
-     * continua acessível apenas a quem o pediu. Ver a regra de posse no download.
-     */
     public List<ReportResponse> findAll() {
         return repository.findAll().stream().map(ReportMapper::toResponse).toList();
     }
@@ -40,8 +29,6 @@ public class GetReportUseCase {
         Report report = repository.findById(ReportId.of(reportId))
                 .orElseThrow(() -> new ResourceNotFoundException("Report", reportId));
 
-        // Relatório de outro usuário é tratado como inexistente, e não como proibido: um 403
-        // confirmaria que aquele id existe, o que já é informação a mais.
         if (!report.isOwnedBy(UserId.of(requesterId)))
             throw new ResourceNotFoundException("Report", reportId);
 

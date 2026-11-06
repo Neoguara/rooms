@@ -30,8 +30,6 @@ public class ReportMapper {
                 report.getFailureReason(),
                 artifact != null ? artifact.filename() : null,
                 artifact != null ? artifact.sizeBytes() : null,
-                // Só existe link quando há arquivo do outro lado: um downloadUrl preenchido em
-                // relatório pendente convidaria o cliente a chamar um endpoint que responde 422.
                 downloadable ? downloadUrl(report) : null
         );
     }

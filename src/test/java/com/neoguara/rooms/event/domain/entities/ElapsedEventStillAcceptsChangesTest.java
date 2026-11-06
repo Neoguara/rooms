@@ -12,11 +12,6 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/**
- * Um evento já terminado aceita as mesmas alterações de um que está por vir: o que decide é o
- * estado, nunca o relógio. Corrigir a agenda de ontem — um título errado, uma sala trocada — é
- * pedido legítimo, e o registro do que aconteceu não vale mais do que a correção.
- */
 class ElapsedEventStillAcceptsChangesTest {
 
     private static final RoomId ROOM = RoomId.of(UUID.randomUUID());

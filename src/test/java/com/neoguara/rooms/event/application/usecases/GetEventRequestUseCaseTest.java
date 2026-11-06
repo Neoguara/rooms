@@ -92,7 +92,6 @@ class GetEventRequestUseCaseTest {
         assertTrue(responses.getFirst().conflicts().isEmpty());
     }
 
-    /** Um grupo decidido não deve nem provocar a leitura da agenda. */
     @Test
     void agendaIsNotLoadedWhenNothingIsPending() {
         var request = openRequest();
@@ -107,7 +106,6 @@ class GetEventRequestUseCaseTest {
         verify(events, times(0)).findOccupyingBetween(any(), any());
     }
 
-    /** A agenda é carregada uma vez só, cobrindo a faixa de todos os pendentes. */
     @Test
     void agendaIsLoadedOnceForTheWholeList() {
         var first = openRequest();

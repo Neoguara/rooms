@@ -24,10 +24,6 @@ class ReconcileOrphanedReportsUseCaseTest {
     private static final LocalDateTime START = LocalDateTime.of(2026, 9, 1, 8, 0);
     private static final LocalDateTime END = LocalDateTime.of(2026, 9, 30, 18, 0);
 
-    /**
-     * O caso que motivou a varredura: a aplicação caiu com o relatório em PROCESSING, e sem isto
-     * ele ficaria assim para sempre — o republish não consegue retomá-lo, porque start() recusa.
-     */
     @Test
     void reportLeftProcessingByAPreviousRunIsFailed() {
         StubReports reports = new StubReports();
@@ -40,10 +36,6 @@ class ReconcileOrphanedReportsUseCaseTest {
         assertEquals("Interrupted by application shutdown", orphan.getFailureReason());
     }
 
-    /**
-     * O corte por startedAt existe para isto: um relatório que o boot atual acabou de começar a
-     * gerar está vivo, e marcá-lo como interrompido destruiria trabalho em andamento.
-     */
     @Test
     void reportStartedByTheCurrentRunIsLeftAlone() {
         StubReports reports = new StubReports();

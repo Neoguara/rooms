@@ -6,11 +6,6 @@ import jakarta.persistence.Embeddable;
 
 import java.util.UUID;
 
-/**
- * Liga entre si as ocorrências geradas por uma mesma regra de recorrência. Não existe entidade por
- * trás: a série é o conjunto de eventos que compartilham este id, e nada além disso — cada
- * ocorrência já carrega a própria sala, o próprio horário e a própria regra.
- */
 @Embeddable
 public record SeriesId(UUID id) {
     public SeriesId {

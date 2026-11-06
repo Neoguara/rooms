@@ -33,7 +33,6 @@ public class ReportRepositoryImpl implements ReportRepositoryPort {
         return jpaRepository.findByStatus(status);
     }
 
-    /** A ordenação vem do nome do método derivado; a porta promete o mais recente primeiro. */
     @Override
     public List<Report> findAll() {
         return jpaRepository.findAllByOrderByRequestedAtDesc();

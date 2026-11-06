@@ -8,12 +8,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-/**
- * Encontra o gerador de um par {@code (tipo, formato)} entre os que o Spring registrou. Existe para
- * que a combinação seja checada na submissão, e não só quando o worker acorda: descobrir que o
- * formato não existe depois de responder 202 significaria um relatório {@code FAILED} no lugar de
- * um erro imediato.
- */
 @Service
 public class ReportGeneratorRegistry {
 

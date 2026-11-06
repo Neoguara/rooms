@@ -26,17 +26,12 @@ class CsvWriterTest {
                 write(List.of(List.of("Reunião; parte 2", "Sala 302"))));
     }
 
-    /** Regra da RFC 4180: aspas dentro do campo aparecem dobradas, e o campo inteiro vai entre aspas. */
     @Test
     void embeddedQuotesAreDoubled() {
         assertEquals("Título;Sala\r\n\"Reunião \"\"urgente\"\"\";Sala 302\r\n",
                 write(List.of(List.of("Reunião \"urgente\"", "Sala 302"))));
     }
 
-    /**
-     * Sem as aspas, uma quebra de linha no título partiria a linha em duas e desalinharia todas as
-     * colunas seguintes do arquivo.
-     */
     @Test
     void lineBreakInsideFieldKeepsTheRowTogether() {
         assertEquals("Título;Sala\r\n\"Reunião\nanual\";Sala 302\r\n",
@@ -56,7 +51,6 @@ class CsvWriterTest {
         assertEquals("Título,Sala\r\nReunião,Sala 302\r\n", new String(csv, StandardCharsets.UTF_8));
     }
 
-    /** Sem o BOM o Excel lê o arquivo como Latin-1 e os acentos chegam corrompidos ao usuário. */
     @Test
     void bomIsWrittenBeforeTheHeaderWhenRequested() {
         byte[] withBom = CsvWriter.write(HEADERS, List.of(), ';', true);

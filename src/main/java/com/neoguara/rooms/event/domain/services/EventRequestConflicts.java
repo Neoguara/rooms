@@ -11,24 +11,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Antecipa, na submissão, os choques de sala que o grupo causaria se fosse aprovado agora.
- *
- * <p>É <strong>consultivo</strong>: não recusa nada. Um grupo pode legitimamente cancelar um evento
- * e reaproveitar o horário liberado no item seguinte, e barrar na submissão rejeitaria pedidos
- * válidos. Quem recusa é {@link com.neoguara.rooms.event.domain.entities.Event}, na aprovação, e o
- * estado da agenda pode muito bem ter mudado até lá.
- *
- * <p>Por isso a simulação percorre os itens <em>na ordem em que serão aplicados</em>, carregando o
- * que os anteriores liberaram e o que tomaram — sem isso, o cancelamento seguido de reaproveitamento
- * apareceria como conflito falso, e duas alterações sobrepostas dentro do mesmo grupo passariam
- * despercebidas.
- */
 public final class EventRequestConflicts {
 
     private EventRequestConflicts() {}
 
-    /** Tudo que os itens passariam a segurar. Serve para saber que janela da agenda carregar. */
     public static List<OccupiedSlot> claims(List<EventChangeItem> items) {
         return items.stream()
                 .map(EventRequestConflicts::claimedBy)
@@ -53,7 +39,6 @@ public final class EventRequestConflicts {
         return conflicts;
     }
 
-    /** A agenda real da janela, menos o que o grupo já liberou, mais o que o grupo já tomou. */
     private static List<OccupiedSlot> occupantsAround(
             OccupiedSlot slot,
             RoomOccupancy occupancy,
@@ -70,7 +55,6 @@ public final class EventRequestConflicts {
         return occupants;
     }
 
-    /** O evento que o item deixa de segurar. Vazio nos itens que não liberam sala. */
     private static Optional<UUID> releasedBy(EventChangeItem item) {
         return switch (item.getType()) {
             case CANCEL, DISCARD, UPDATE -> Optional.of(item.getEventId().id());
@@ -78,12 +62,6 @@ public final class EventRequestConflicts {
         };
     }
 
-    /**
-     * A sala e o intervalo que o item passa a segurar, ou {@code null} nos itens que só liberam.
-     * Um CREATE ainda não aprovado não tem evento, e responde pela identidade da própria alteração;
-     * depois de aprovado passa a responder pelo evento que produziu, senão apareceria disputando a
-     * sala com a própria criação.
-     */
     private static OccupiedSlot claimedBy(EventChangeItem item) {
         return switch (item.getType()) {
             case CREATE -> slot(identityOf(item), item.getAfter());

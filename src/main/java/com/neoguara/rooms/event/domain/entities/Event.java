@@ -34,10 +34,6 @@ public class Event {
     @Enumerated(EnumType.STRING)
     private EventStatus status;
 
-    /**
-     * Liga esta ocorrência às irmãs geradas pela mesma regra. Nulo em evento avulso — a coluna
-     * existe justamente para distinguir os dois casos sem tabela à parte.
-     */
     @Embedded
     @AttributeOverride(name = "id", column = @Column(name = "series_id"))
     private SeriesId seriesId;
@@ -99,10 +95,6 @@ public class Event {
         return event;
     }
 
-    /**
-     * Não recebe {@code seriesId} de propósito: editar uma ocorrência não a tira da série. Uma
-     * ocorrência que passa a divergir das irmãs continua sendo parte da mesma recorrência.
-     */
     public void update(
             RoomId roomId,
             String title,
@@ -136,14 +128,6 @@ public class Event {
         this.updatedAt = LocalDateTime.now();
     }
 
-    /**
-     * Marca o evento como descartado, para quando sua criação foi aprovada por engano. Difere de
-     * {@link #cancel()}: um cancelamento é uma decisão legítima sobre um evento que existiu, e é
-     * reversível; um descarte diz que o evento nunca deveria ter existido, e é definitivo.
-     *
-     * <p>Descartar não reescreve a agenda: apaga um registro que nunca deveria estar nela, e sem
-     * isso uma aprovação indevida ficaria impossível de reverter.
-     */
     public void discard() {
         if (this.status != EventStatus.ACTIVE && this.status != EventStatus.CANCELLED)
             throw new InvalidStateException("Only active or cancelled events can be discarded");
@@ -151,10 +135,6 @@ public class Event {
         this.updatedAt = LocalDateTime.now();
     }
 
-    /**
-     * Exige a agenda porque reativar volta a ocupar a sala, e o horário pode ter sido tomado
-     * enquanto o evento estava cancelado.
-     */
     public void reactivate(RoomOccupancy occupancy) {
         if (this.status != EventStatus.CANCELLED)
             throw new InvalidStateException("Only cancelled events can be reactivated");
@@ -177,11 +157,6 @@ public class Event {
         this.updatedAt = LocalDateTime.now();
     }
 
-    /**
-     * Recusa o horário se alguém já segura a sala nele. A consulta apenas estreita a busca; quem
-     * decide o que é choque é este método, para que a regra continue valendo qualquer que seja a
-     * implementação de {@link RoomOccupancy} que chegue.
-     */
     private void requireFreeSlot(RoomOccupancy occupancy) {
         List<OccupiedSlot> occupants = occupancy.occupying(roomId, startAt, endAt).stream()
                 .filter(other -> other.getStatus().occupiesRoom())

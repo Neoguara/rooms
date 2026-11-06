@@ -44,7 +44,6 @@ class CsvEventsByPeriodGeneratorTest {
                 csv);
     }
 
-    /** Sala apagada depois do evento não deve derrubar o relatório inteiro — o id ainda identifica. */
     @Test
     void unknownRoomFallsBackToItsId() {
         String csv = generate(
@@ -119,7 +118,6 @@ class CsvEventsByPeriodGeneratorTest {
                 false, "ACTIVE", null);
     }
 
-    /** Registra qual das duas consultas foi usada, que é a decisão que {@code roomId} governa. */
     private static final class RecordingEventData implements EventReportDataPort {
 
         private final List<EventReportRow> rows;

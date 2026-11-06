@@ -10,11 +10,6 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-/**
- * Agrupa as alterações submetidas de uma só vez por um usuário. O que será feito em cada evento
- * vive nos {@link EventChangeItem} do grupo, e é o grupo — não cada item — que é aprovado ou
- * rejeitado: os itens são indivisíveis, valem todos ou nenhum.
- */
 @Entity
 @Table(name = "event_requests")
 public class EventRequest {
@@ -29,7 +24,6 @@ public class EventRequest {
     @Enumerated(EnumType.STRING)
     private EventRequestStatus status;
 
-    /** Grupo cuja decisão este grupo desfaz. Nulo em grupos que não são reversões. */
     @Embedded
     @AttributeOverride(name = "id", column = @Column(name = "reversal_of"))
     private EventRequestId reversalOf;
@@ -56,7 +50,6 @@ public class EventRequest {
         return request;
     }
 
-    /** Registra que este grupo existe para desfazer a decisão tomada sobre {@code original}. */
     public void markAsReversalOf(EventRequestId original) {
         this.reversalOf = original;
     }

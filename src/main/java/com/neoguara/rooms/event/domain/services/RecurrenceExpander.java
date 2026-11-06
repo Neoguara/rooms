@@ -11,24 +11,12 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Materializa uma regra de recorrência nas datas que ela descreve.
- *
- * <p>Tudo aqui anda em {@link LocalDateTime} somando <em>unidades de calendário</em>
- * ({@code plusDays}, {@code plusWeeks}, {@code plusMonths}) e nunca horas. Somar 7×24h atravessa a
- * virada do horário de verão errado, e "toda terça às 14h" viraria 13h no meio da série.
- */
 public final class RecurrenceExpander {
 
     private RecurrenceExpander() {}
 
-    /** Uma ocorrência materializada da série. */
     public record Occurrence(LocalDateTime startAt, LocalDateTime endAt) {}
 
-    /**
-     * As ocorrências da regra a partir do primeiro intervalo, ele inclusive. A duração de todas é a
-     * do primeiro — mudar a duração no meio da série não é recorrência, é outro evento.
-     */
     public static List<Occurrence> expand(RecurrenceRule rule, LocalDateTime startAt, LocalDateTime endAt) {
         Notification.create()
                 .addErrorIf(rule == null, "recurrence rule is required")
@@ -51,10 +39,6 @@ public final class RecurrenceExpander {
     private enum Step {
         DAYS, WEEKS, MONTHS;
 
-        /**
-         * Sempre a partir do início original, nunca da ocorrência anterior: mês a mês, o clamp de
-         * dia 31 acumularia deriva e 31/01 viraria 28/02, depois 28/03 em vez de 31/03.
-         */
         LocalDateTime from(LocalDateTime origin, int amount) {
             return switch (this) {
                 case DAYS -> origin.plusDays(amount);
@@ -75,11 +59,6 @@ public final class RecurrenceExpander {
         return starts;
     }
 
-    /**
-     * Percorre semana a semana respeitando o INTERVAL, emitindo os dias de BYDAY na ordem da semana.
-     * Descarta o que cai antes do início, porque o BYDAY pode citar um dia que já passou dentro da
-     * primeira semana.
-     */
     private static List<LocalDateTime> weeklyByDay(RecurrenceRule rule, LocalDateTime startAt) {
         List<LocalDateTime> starts = new ArrayList<>();
         LocalDate firstMonday = startAt.toLocalDate()
@@ -106,10 +85,6 @@ public final class RecurrenceExpander {
         return starts;
     }
 
-    /**
-     * COUNT limita direto. Com UNTIL não há limite de contagem — quem barra série grande demais é
-     * {@link #raiseIfTooMany}, que recusa em vez de truncar em silêncio.
-     */
     private static int limitOf(RecurrenceRule rule) {
         return rule.count() != null ? rule.count() : Integer.MAX_VALUE;
     }

@@ -14,14 +14,6 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
-/**
- * Horário pré-definido da instituição ("Primeiro período", 08:10 às 10:20), oferecido pela
- * interface para poupar a digitação de início e fim a cada evento.
- *
- * <p>É catálogo puro: não referencia evento nem sala, não reserva horário e não passa por
- * {@code EventRequest} — escolher um período só preenche dois campos de hora na tela. Por isso
- * dois períodos podem se sobrepor: grades diferentes legitimamente cobrem o mesmo intervalo.</p>
- */
 @Entity
 @Table(name = "periods")
 public class Period {
@@ -31,10 +23,6 @@ public class Period {
     private String name;
     private String description;
 
-    /**
-     * Hora do dia, não instante: o mesmo período vale para qualquer data. Guardar
-     * {@code LocalDateTime} obrigaria a inventar uma data de referência.
-     */
     private LocalTime startTime;
     private LocalTime endTime;
 
@@ -84,9 +72,6 @@ public class Period {
         this.status = PeriodStatus.ACTIVE;
     }
 
-    /**
-     * Tira o período do seletor sem perdê-lo: a grade do ano passado continua consultável.
-     */
     public void deactivate() {
         if (status == PeriodStatus.DELETED) throw new InvalidStateException("Deleted period cannot be modified");
         this.status = PeriodStatus.INACTIVE;

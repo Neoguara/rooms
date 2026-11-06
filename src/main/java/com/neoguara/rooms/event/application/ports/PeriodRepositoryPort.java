@@ -10,8 +10,5 @@ public interface PeriodRepositoryPort {
     Period save(Period period);
     Optional<Period> findById(PeriodId id);
 
-    /**
-     * Já ordenado por hora de início: é a ordem em que a interface mostra os períodos do dia.
-     */
     List<Period> findAll();
 }

@@ -22,7 +22,6 @@ public class GetEventUseCase {
         return repository.findAll().stream().map(EventMapper::toResponse).toList();
     }
 
-    /** Ocorrências de uma recorrência, em ordem cronológica. */
     public List<EventResponse> findBySeries(UUID seriesId) {
         return repository.findBySeriesId(SeriesId.of(seriesId)).stream().map(EventMapper::toResponse).toList();
     }

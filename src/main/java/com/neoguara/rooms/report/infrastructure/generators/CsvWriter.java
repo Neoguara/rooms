@@ -3,17 +3,10 @@ package com.neoguara.rooms.report.infrastructure.generators;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-/**
- * Escreve CSV conforme a RFC 4180. É código próprio em vez de biblioteca porque o problema inteiro
- * cabe em duas regras — envolver em aspas quando o campo contém separador, aspas ou quebra de
- * linha, e dobrar as aspas internas — e o {@code ~/.m2} deste ambiente não tem nenhuma lib de CSV.
- */
 public final class CsvWriter {
 
-    /** Sem isto o Excel lê o arquivo como Latin-1 e come todos os acentos. */
     private static final byte[] UTF8_BOM = {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF};
 
-    /** A RFC especifica CRLF, e é o que o Excel espera. */
     private static final String LINE_BREAK = "\r\n";
 
     private CsvWriter() {}
